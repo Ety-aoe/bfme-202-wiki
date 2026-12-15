@@ -80,6 +80,38 @@ with sync_playwright() as pw:
         assert '40 → 32' in page.inner_text('.fx3193')
         debuff.select_option('enemy:storm')
         assert '2.252' in page.inner_text('.stat.cadence') or '2,252' in page.inner_text('.stat.cadence')
+        assert page.locator('[data-fx-remove]').count()==3
+        debuff.select_option("goblins:cave-bats")
+        assert "40 → 32" in page.inner_text('.fx3193')
+        debuff.select_option("mordor:witchking-dread-wrath")
+        assert page.locator('.received-row.inactive').count()==2
+        page.locator('[data-fx-remove="mordor:witchking-dread-wrath"]').click()
+        assert "40 → 32" in page.inner_text('.fx3193')
+        assert page.locator('.received-row.inactive').count()==1
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+        page.evaluate("""() => {
+          const e=entityById('GondorArcherHorde');
+          const calc=(...debuffs)=>calculateWithState(e,{debuffs});
+          const wk='angmar:witchking-dread-wrath',weak='isengard:crebain';
+          const mask='angmar:black-numenoreans-death-mask',words='isengard:venomous-words';
+          const near=(a,b)=>{if(!(Math.abs(a-b)<.00001))throw Error(a+' != '+b)};
+          for(const pair of [[weak,wk],[wk,weak],[words,wk],[wk,words]]){
+            const r=calc(...pair);near(r.dmg,26.8);near(r.incomingFactor,1.5);
+          }
+          near(calc(mask,weak).dmg,30);
+          near(calc(mask,words).dmg,32);
+          near(calc(words,mask).dmg,32);
+          const both=calc(wk,'mordor:sauron-unbearable-darkness','elves:galadriel-unbearable-light');
+          near(both.xpFactor,.5);near(both.dmg,26.8);
+          const mix=calc(weak,'enemy:frozen','enemy:blackice','enemy:darkness','enemy:dissent');
+          near(mix.speed,37.5);near(mix.vision,10.8);near(mix.shroud,200);near(mix.dmg,32);
+          near(calc('enemy:darkness','isengard:freezing-rain').shroud,400);
+          near(calc('isengard:freezing-rain','enemy:darkness').dmg,40);
+          const opts={leadership:'lead:DwarvenDain:Command_SpecialAbilityDainLeadership',debuffs:[wk,weak]};
+          near(calculateWithState(e,opts).dmg,26.8);
+          opts.debuffs=[weak];
+          if(!(calculateWithState(e,opts).dmg>32))throw Error('Leadership not restored');
+        }""")
         debuff.select_option('none')
         assert page.inner_text('[data-metric="vision"] strong')=='360'
         assert page.inner_text('[data-metric="shroud"] strong')=='400'

@@ -170,7 +170,7 @@ html:lang(fr) .stack-guide [lang=en],html:lang(en) .stack-guide [lang=fr]{displa
         <small lang="fr">Sur des Gardiens nains, le Cri de ralliement, le charisme de Dáin et sa Rage dévastatrice peuvent agir ensemble.</small>
         <small lang="en">Dwarven Guardians can benefit from Rallying Call, Dáin’s Leadership and his Mighty Rage at the same time.</small>
       </p>
-      <p class="stack-guide-targets"><span lang="fr">L’unité doit être une cible valide pour chaque effet. Certains débuffs annulent le charisme.</span><span lang="en">The unit must be eligible for each effect. Some debuffs cancel leadership.</span></p>
+      <p class="stack-guide-targets"><span lang="fr">L’unité doit être une cible valide pour chaque effet. Les Crebains et les Chauves-souris ne se cumulent pas. Dread Wrath prime sur les débuffs ordinaires et annule le charisme. Dans DEBUFF, la durée restante compte aussi.</span><span lang="en">The unit must be eligible for each effect. Crebain and Cave Bats do not stack. Dread Wrath overrides ordinary debuffs and cancels Leadership. Within DEBUFF, remaining duration also matters.</span></p>
       <a href="#power-stacking"><span lang="fr">Voir les pouvoirs par famille</span><span lang="en">Browse powers by family</span></a>
     </div>
   </details>
@@ -363,8 +363,8 @@ function debuffSourceLink(d){if(d.entity_id)return `<a href="#entity/${encodeURI
 function debuffsPage(){const all=DB.debuff_catalog||[],groups=[['object',lang==='fr'?'Unités, héros & sources moteur':'Units, heroes & engine sources'],['spell',lang==='fr'?'Pouvoirs de grimoire':'Spellbook powers']];return `<section class="hero"><div class="eyebrow">${lang==='fr'?'Pouvoirs & modificateurs':'Powers & modifiers'}</div><h1>☠️ ${lang==='fr'?'Débuffs':'Debuffs'}</h1><p>${lang==='fr'?`Cette page recense les ${all.length} sources actives retrouvées dans les INI. Un débuff agit sur l’ennemi : dégâts, armure, vitesse ou santé, et certaines sources nullifient le Charisme. Les débuffs de catégorie DEBUFF utilisent les règles moteur de remplacement/non-cumul indiquées ci-dessous.`:`This page lists the ${all.length} active sources found in the INIs. A debuff affects the enemy's damage, armor, speed or health, and some sources nullify Leadership.`}</p><div class="debuff-rules"><span>☠️ ${lang==='fr'?'DEBUFF : ne se cumule généralement pas avec un autre DEBUFF':'DEBUFF: generally does not stack with another DEBUFF'}</span><span>⏳ ${lang==='fr'?'ReplaceInCategoryIfLongest : la durée la plus longue remplace':'ReplaceInCategoryIfLongest: longest duration replaces'}</span><span>🛡️ ${lang==='fr'?'IgnoreIfAnticategoryActive : une anti-catégorie peut le bloquer':'IgnoreIfAnticategoryActive: an anti-category can block it'}</span></div></section>${groups.map(([type,title])=>`<section class="section"><div class="section-title"><h2>${title}</h2></div><div class="section-body"><div class="debuff-grid">${all.filter(d=>d.source_type===type).map(d=>`<article class="debuff-card">${image(d.icon,'mini-thumb')}<div><div class="eyebrow">${d.source_object||d.spell_id||''}</div><h3>${debuffSourceLink(d)}</h3><div class="debuff-stats">${debuffStatChips(d)}</div>${d.modifier_ids?.length?`<div class="id">${d.modifier_ids.join(' · ')}</div>`:''}<small>${d.duration_ms?`${lang==='fr'?'Durée moteur':'Engine duration'}: ${formatMs(d.duration_ms)}`:''}</small></div></article>`).join('')}</div></div></section>`).join('')}`}
 const _entityCard=entityCard;entityCard=function(e){let s=_entityCard(e);if((e.applied_debuffs||[]).length)s=s.replace('</div></div><div class="mini">',`${appliedDebuffBadges(e)}</div></div><div class="mini">`);return s}
 const _entity=entity;entity=function(id){let s=_entity(id),e=entityById(id);if(e&&(e.applied_debuffs||[]).length)s=s.replace('<p class="entity-description">',`${appliedDebuffBadges(e)}<p class="entity-description">`);return s}
-const _comparatorPage=comparatorPage;comparatorPage=function(){let s=_comparatorPage();const A=toolSide('compare','a'),B=toolSide('compare','b');const strip=`<section class="section"><div class="section-title"><h2>☠️ ${lang==='fr'?'Débuffs':'Debuffs'}</h2></div><div class="section-body"><table class="compare-table"><thead><tr><th></th><th>${name(A.e)}</th><th>${name(B.e)}</th></tr></thead><tbody><tr><td>${lang==='fr'?'Débuff reçu':'Received debuff'}</td><td>${debuffName(A.c.debuff||debuffBy('none'))}</td><td>${debuffName(B.c.debuff||debuffBy('none'))}</td></tr><tr><td>${lang==='fr'?'Débuffs appliqués':'Applied debuffs'}</td><td>${(A.e.applied_debuffs||[]).map(x=>debuffName(debuffBy(x))).join(', ')||'—'}</td><td>${(B.e.applied_debuffs||[]).map(x=>debuffName(debuffBy(x))).join(', ')||'—'}</td></tr></tbody></table></div></section>`;return s+strip}
-const _damageCalculatorPage=damageCalculatorPage;damageCalculatorPage=function(){let s=_damageCalculatorPage();const R=damageCalcResult();const note=`<div class="debuff-calc-note"><b>☠️ ${lang==='fr'?'Débuff défenseur':'Defender debuff'}:</b> ${debuffName(R.D.c.debuff||debuffBy('none'))}${R.D.c.debuff?.nullifies_leadership?` · 🚫 ${lang==='fr'?'Charisme annulé':'Leadership nullified'}`:''}</div>`;return s.replace('<div class="damage-result">',`<div class="damage-result">${note}`)}
+const _comparatorPage=comparatorPage;comparatorPage=function(){let s=_comparatorPage();const A=toolSide('compare','a'),B=toolSide('compare','b');const strip=`<section class="section"><div class="section-title"><h2>☠️ ${lang==='fr'?'Débuffs':'Debuffs'}</h2></div><div class="section-body"><table class="compare-table"><thead><tr><th></th><th>${name(A.e)}</th><th>${name(B.e)}</th></tr></thead><tbody><tr><td>${lang==='fr'?'Débuff reçu':'Received debuff'}</td><td>${receivedList(A.c)}</td><td>${receivedList(B.c)}</td></tr><tr><td>${lang==='fr'?'Débuffs appliqués':'Applied debuffs'}</td><td>${(A.e.applied_debuffs||[]).map(x=>debuffName(debuffBy(x))).join(', ')||'—'}</td><td>${(B.e.applied_debuffs||[]).map(x=>debuffName(debuffBy(x))).join(', ')||'—'}</td></tr></tbody></table></div></section>`;return s+strip}
+const _damageCalculatorPage=damageCalculatorPage;damageCalculatorPage=function(){let s=_damageCalculatorPage();const R=damageCalcResult();const note=`<div class="debuff-calc-note"><b>☠️ ${lang==='fr'?'Débuff défenseur':'Defender debuff'}:</b> ${receivedList(R.D.c)}${R.D.c.received?.cancel?` · 🚫 ${lang==='fr'?'Charisme annulé':'Leadership nullified'}`:''}</div>`;return s.replace('<div class="damage-result">',`<div class="damage-result">${note}`)}
 const _renderSidebar=renderSidebar;renderSidebar=function(){const h=location.hash||'#home';const links=(DB.factions||[]).map(f=>`<a href="#faction/${f.slug}" class="faction-${f.slug} ${h===`#faction/${f.slug}`||h.startsWith('#entity/')&&entityById(decodeURIComponent(h.slice(8)))?.faction_slug===f.slug?'active':''}">${factionEmoji(f.slug)} ${factionLabel(f)}</a>`).join('');document.getElementById('sideNav').innerHTML=`<h4>Wiki</h4>${links}<a href="#buildings" class="${h==='#buildings'||h.startsWith('#building/')?'active':''}">🏗️ ${lang==='fr'?'Bâtiments':'Buildings'}</a><a href="#inn" class="${h==='#inn'?'active':''}">🏘️ ${lang==='fr'?'Auberge':'Inn'}</a><a href="#creeps" class="${h==='#creeps'||h.startsWith('#creep/')?'active':''}">🏕️ Creeps</a><hr><h4>${lang==='fr'?'Pouvoirs':'Powers'}</h4><a href="#powers" class="${h==='#powers'||h.startsWith('#spellpower/')?'active':''}">✨ ${lang==='fr'?'Pouvoirs':'Powers'}</a><a href="#summons" class="${h==='#summons'||h.startsWith('#summon/')?'active':''}">🌀 ${lang==='fr'?'Invocations':'Summons'}</a><a href="#debuffs" class="${h==='#debuffs'?'active':''}">☠️ ${lang==='fr'?'Débuffs':'Debuffs'}</a><a href="#power-stacking" class="${h==='#power-stacking'?'active':''}">🔗 ${lang==='fr'?'Charisme / Buff / Débuff / Sort':'Leadership / Buff / Debuff / Spell'}</a><a href="#modifier-math" class="${h==='#modifier-math'?'active':''}">${lang==='fr'?'% tooltip vs moteur':'Tooltip vs engine %'}</a><hr><h4>${lang==='fr'?'Mécaniques':'Mechanics'}</h4><a href="#damage-types" class="${h.startsWith('#damage')?'active':''}">${t('damageTypes')}</a><a href="#armor-types" class="${h.startsWith('#armor')?'active':''}">${t('armorTypes')}</a><a href="#weapon-types" class="${h==='#weapon-types'||h.startsWith('#weapon/')?'active':''}">⚔️ ${lang==='fr'?'Dégâts techniques & scalars':'Technical weapons & scalars'}</a><hr><h4>${t('tools')}</h4><a href="#compare" class="${h==='#compare'?'active':''}">${t('comparison')}</a><a href="#damage-calculator" class="${h==='#damage-calculator'?'active':''}">${t('damageCalculator')}</a><hr><a href="#quality" class="${h==='#quality'?'active':''}">✓ ${lang==='fr'?'Sources & fiabilité':'Sources & reliability'}</a>`}
 const _home=home;home=function(){let s=_home();s=s.replace('Encyclopédie interactive bilingue : unités, héros, pouvoirs, invocations, types de dégâts, armures, armes techniques et statistiques cachées du moteur.','Encyclopédie interactive bilingue : unités, héros, bâtiments, pouvoirs, invocations, débuffs, types de dégâts, armures, armes techniques et statistiques cachées du moteur.');s=s.replace('Bilingual interactive encyclopedia: units, heroes, powers, summons, damage types, armor, technical weapons, and hidden engine statistics.','Bilingual interactive encyclopedia: units, heroes, buildings, powers, summons, debuffs, damage types, armor, technical weapons, and hidden engine statistics.');s=s.replace('<a href="#inn">',`<a href="#buildings">🏗️ ${lang==='fr'?'Bâtiments':'Buildings'}</a><a href="#debuffs">☠️ ${lang==='fr'?'Débuffs':'Debuffs'}</a><a href="#inn">`);return s}
 const _render=render;render=function(){document.documentElement.lang=lang;$$('#langSwitch button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));const h=location.hash||'#home';let page;if(h.startsWith('#building/'))page=buildingDetailPage(decodeURIComponent(h.slice(10)));else if(h==='#buildings')page=buildingsPage();else if(h==='#debuffs')page=debuffsPage();else {return _render()}$('#main').innerHTML=page;renderSidebar();window.scrollTo(0,0)}
@@ -1811,7 +1811,7 @@ render();
   document.addEventListener('click',e=>{if(e.target.closest('[data-effect-pick],[data-spell-pick],[data-tool-spell-remove]'))repaint315()});
 
   const configBefore315=configurator;
-  configurator=function(e){return configBefore315(e).replace(/v3\.(?:12|13|14)(?:\.\d+)?/g,'v3.19.3')};
+  configurator=function(e){return configBefore315(e).replace(/v3\.(?:12|13|14)(?:\.\d+)?/g,'v3.19.4')};
   render();
 })();
 </script>
@@ -1839,7 +1839,7 @@ const oldSummon=summonDetailPage;summonDetailPage=function(id){const s=summonByI
 const oldCreeps=creepsPage;creepsPage=function(){return noteBox('creeps')+oldCreeps()};
 const oldCreep=creepDetailPage;creepDetailPage=function(id){return noteBox('creeps')+oldCreep(id)};
 const oldSummons=summonsPage;summonsPage=function(){return `<p class="patch980-stat">${tr('9.8.0 : les unités invoquées ne génèrent plus d’XP ni de points de pouvoir pour leur joueur.','9.8.0: summoned units no longer generate experience or Power Points for their player.')}</p>`+oldSummons()};
-const oldHome=home;home=function(){return `<section class="patch980-home"><div><span class="eyebrow">07.12.2026 · WIKI 3.19.3</span><h2>Patch 2.02 · 9.9.4</h2><p>${tr('Retrouve les changements des neuf mises à jour depuis la 9.8.0 et accède aux fiches concernées.','Explore nine updates since 9.8.0 and jump to the affected cards.')}</p></div><a class="patch980-button" href="#patch-994">${tr('Voir les changements','Browse changes')} →</a></section>`+oldHome()};
+const oldHome=home;home=function(){return `<section class="patch980-home"><div><span class="eyebrow">07.12.2026 · WIKI 3.19.4</span><h2>Patch 2.02 · 9.9.4</h2><p>${tr('Retrouve les changements des neuf mises à jour depuis la 9.8.0 et accède aux fiches concernées.','Explore nine updates since 9.8.0 and jump to the affected cards.')}</p></div><a class="patch980-button" href="#patch-994">${tr('Voir les changements','Browse changes')} →</a></section>`+oldHome()};
 function patchPage(){
  const sections=lang==='fr'?PATCH980_SECTIONS_FR:PATCH980_SECTIONS;
  const summaries=[
@@ -2697,15 +2697,15 @@ main .section-body p.muted{overflow-wrap:anywhere}
 (() => {
 'use strict';
 // Apply after the 9.8.0 and 3.17 transforms so every tool uses the same records.
-document.querySelector('footer.footer').textContent='BFME 2 RotWK · Patch 2.02 v9.9.4 · Wiki 3.19.3';
+document.querySelector('footer.footer').textContent='BFME 2 RotWK · Patch 2.02 v9.9.4 · Wiki 3.19.4';
 const changes = [
 [["meta","gameplay_patch"],"2.02 v9.9.4"],
 [["meta","patch"],"2.02 v9.9.4"],
-[["meta","wiki_version"],"3.19.3"],
+[["meta","wiki_version"],"3.19.4"],
 [["meta","localization_source"],"Existing French glossary and editorial translations"],
 [["meta","english_localization_key_count"],14141],
-[["meta","version"],"3.19.3"],
-[["meta","wiki_build"],"v3.19.3-patch994"],
+[["meta","version"],"3.19.4"],
+[["meta","wiki_build"],"v3.19.4-patch994"],
 [["meta","patch_source"],"data/ini · lotr.str · 2.02 Patch Notes (2026-12-07)"],
 [["meta","patch_data_status"],"See #patch-994 for source differences"],
 [["entities",1,"crush_revenge","nuggets",0,"damage_scalars",3],"20% ANY +DwarvenBattleWagon"],
@@ -3294,7 +3294,7 @@ const changes = [
 [["creep_catalog",4,"units",1,"health"],400],
 [["creep_catalog",4,"units",1,"xp_award"],10],
 [["creep_catalog",5,"units",0,"bounty"],375],
-[["release_quality","version"],"3.19.3"],
+[["release_quality","version"],"3.19.4"],
 [["release_quality","patch"],"2.02 v9.9.4"],
 [["release_quality","resolved_armor_profiles"],156],
 [["release_quality","source_policy"],"9.9.4 INI data and patch notes applied to the existing community database. See #patch-994 for differences."],
@@ -3720,7 +3720,7 @@ render();
 .fx3193 .affected{color:#ffb19b}
 .fx3193 button{margin:4px 0 10px}
 .fx3193 .active{border-color:var(--gold);color:var(--gold2)}
-.stats .fxvalue{color:var(--gold2)}
+.received-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #354258;font-size:13px;overflow-wrap:anywhere}.received-row small{color:#ffb19b}.received-row.inactive,.received-row.inactive small{color:#a7b3c5}.received-row button{margin:0;min-width:32px;font-size:17px}.fx3193 a{display:inline-block;margin-top:8px;font-size:13px}.stats .fxvalue{color:var(--gold2)}
 </style>
 <script>
 (()=>{
@@ -3754,13 +3754,66 @@ attackSpeedData=function(w){
  const label=fmtNum(minMs/1000)+(minMs===maxMs?'':'–'+fmtNum(maxMs/1000))+' s';
  return {...a,ms,minMs,maxMs,label,source:a.source+' × '+fmtNum(ratio)};
 };
+const weather=new Set(['enemy:darkness','isengard:freezing-rain','angmar:blizzard']);
+const heavy=d=>d.modifier_ids?.includes('DreadWrathModifier');
+const xpAura=d=>d.modifier_ids?.includes('UnbearableLightDarkness');
+const keyOf=d=>['enemy:frozen','enemy:blackice'].includes(d.id)?'FrozenLandSpeedModifier':d.id;
+function resolveReceived(e,s){
+ const ids=[...new Set(s.debuffs??[s.debuff])];
+ const all=ids.map(debuffBy).filter(d=>d.id!=='none'&&valid(e,d));
+ const sky=all.filter(d=>weather.has(d.id)).pop();
+ const pool=all.filter(d=>!weather.has(d.id)||d===sky);
+ // Snapshot at application. No clock or aura refresh simulation.
+ const combat=pool.filter(d=>!d.filter).sort((a,b)=>
+   Number(heavy(b))-Number(heavy(a))||Number(xpAura(b))-Number(xpAura(a))||
+   b.modifier_duration_ms-a.modifier_duration_ms||a.damage_mult_pct-b.damage_mult_pct);
+ const winner=combat[0],cancel=pool.find(d=>d.nullifies_leadership);
+ const seen=new Map(),active=[],rows=[];
+ let speed=1,rate=1;
+ for(const d of all){
+  let blocked=null;
+  if(weather.has(d.id)&&d!==sky)blocked=sky;
+  else if(!d.filter&&d!==winner)blocked=winner;
+  else if(seen.has(keyOf(d)))blocked=seen.get(keyOf(d));
+  else{
+   seen.set(keyOf(d),d);active.push(d);
+   speed*=d.speed_mult_pct/100;rate*=(d.rate??100)/100;
+  }
+  const cancels=d.nullifies_leadership&&(!blocked||(!winner?.nullifies_leadership&&cancel===d));
+  rows.push({d,blocked,cancels});
+ }
+ return {rows,active,winner,sky,cancel,speed,rate};
+}
+function receivedList(c){
+ return c.received?.rows.filter(r=>!r.blocked||r.cancels).map(r=>debuffName(r.d)+(r.blocked?T(' (annulation du charisme uniquement)',' (leadership cancellation only)'):'')).join(' · ')||debuffName(debuffBy('none'));
+}
+window.receivedList=receivedList;
+function editReceived(event){
+ const target=event.target.closest(event.type==='change'?'[data-fx-add]':'[data-fx-remove]');
+ if(!target)return;
+ event.stopImmediatePropagation();
+ const box=target.closest('[data-fx-unit]'),{fxUnit,fxPrefix,fxSide}=box.dataset;
+ const e=entityById(fxUnit),s=fxPrefix==='config'?configState(e):toolSide(fxPrefix,fxSide).s;
+ const ids=resolveReceived(e,s).rows.map(r=>r.d.id);
+ const remove=target.dataset.fxRemove;
+ s.debuffs=remove?ids.filter(id=>id!==remove):target.value==='none'?[]:[...ids,target.value];
+ s.debuff='none';
+ const y=window.scrollY;
+ render();
+ const next=[...document.querySelectorAll('[data-fx-unit]')].find(x=>x.dataset.fxPrefix===fxPrefix&&x.dataset.fxSide===fxSide);
+ next?.querySelector('select')?.focus({preventScroll:true});
+ window.scrollTo({top:y,behavior:'instant'});
+}
+document.addEventListener('change',editReceived,true);
+document.addEventListener('click',editReceived,true);
 const baseCalc=calculateWithState;
 calculateWithState=function(e,source){
  if(!e?.fx_targets)return baseCalc(e,source);
- const s={...source},d=debuffBy(s.debuff||'none');
- if(!valid(e,d))s.debuff='none';
+ const s={...source},fx=resolveReceived(e,s),has=id=>fx.active.some(x=>x.id===id);
+ s.debuff=fx.winner?.id||'none';
+ if(fx.cancel)s.leadership='none';
  const ids=[...new Set(s.spells||[])],far=e.fx_targets.includes('far')&&ids.some(isFar);
- s.spells=ids.filter(id=>!isFar(id)&&!(id===dark&&s.debuff==='enemy:darkness'));
+ s.spells=ids.filter(id=>!isFar(id)&&!(id===dark&&fx.sky));
  const c=baseCalc(e,s);
  if(far){
    const id=ids.find(isFar);
@@ -3773,12 +3826,13 @@ calculateWithState=function(e,source){
  const raw=[...(c.st?.raw||[]),...(c.fmod?.raw||[])];
  const mod=key=>raw.filter(x=>x.startsWith(key+' ')).reduce((a,x)=>a+parseFloat(x.split(' ')[1]),0);
  const melee=c.wm&&['GondorFaramir','ElvenHaldir','ElvenLegolas','DwarvenCaptainofDale','IsengardLurtz'].includes(e.entity_id)&&Number(c.w.AttackRange)<=50;
- c.vision=Math.max(0,Number(e.vision)*(100+mod('VISION')+(far?15:0)-(melee?60:0)-(c.debuff?.id==='enemy:dissent'?97:0))/100);
- c.shroud=Math.max(0,e.shroud_range*(100+mod('SHROUD_CLEARING')+(far?100:0)-(melee?40:0)-(c.debuff?.id==='enemy:darkness'?50:0))/100);
+ c.vision=Math.max(0,Number(e.vision)*(100+mod('VISION')+(far?15:0)-(melee?60:0)-(has('enemy:dissent')?97:0))/100);
+ c.shroud=Math.max(0,e.shroud_range*(100+mod('SHROUD_CLEARING')+(far?100:0)-(melee?40:0)-(has('enemy:darkness')?50:0))/100);
  c.xpFactor=[c.lead,c.buff,...(c.spells||[])].reduce((v,x)=>v*Number(x?.experience_mult_pct??100)/100,1);
- if(c.debuff?.modifier_ids?.includes('UnbearableLightDarkness'))c.xpFactor*=.5;
- if(c.debuff?.rate&&c.debuff.rate!==100){
-   c.w={...c.w,receivedRate:c.debuff.rate};c.attackSpeed=attackSpeedData(c.w);
+ c.received=fx;c.speed*=fx.speed;
+ if(xpAura(c.debuff))c.xpFactor*=.5;
+ if(fx.rate!==1){
+   c.w={...c.w,receivedRate:100*fx.rate};c.attackSpeed=attackSpeedData(c.w);
  }
  return c;
 };
@@ -3786,23 +3840,32 @@ function controls(e,s,prefix,side){
  const c=calculateWithState(e,s),d=c.debuff,config=prefix==='config';
  const opts=[prevDebuff('none'),...enemy,...DB.combat_effects.debuff.filter(x=>x.id!=='none')].filter(x=>valid(e,x));
  const attr=config?'data-config-select="debuff"':'data-tool-change="debuff" data-tool-prefix="'+prefix+'" data-tool-side="'+side+'"';
- const changes=[];
- if(d?.id&&d.id!=='none'){
-  if(d.damage_mult_pct!==100)changes.push(T('Dégâts','Damage')+' ×'+fmtNum(d.damage_mult_pct/100));
-  if(d.armor_modifier_pct)changes.push('ARMOR '+d.armor_modifier_pct+'%');
-  if(d.speed_mult_pct!==100)changes.push(T('Vitesse','Speed')+' ×'+fmtNum(d.speed_mult_pct/100));
-  if(d.rate&&d.rate!==100)changes.push(T('Cadence','Attack rate')+' ×'+fmtNum(d.rate/100));
-  if(d.nullifies_leadership)changes.push(T('Charisme annulé','Leadership cancelled'));
-  if(d.id==='enemy:dissent')changes.push('Vision −97%');
-  if(d.id==='enemy:darkness'){
-   changes.push(T('Dévoilement −50 %','Shroud clearing −50%'));
-   if(s.spells?.includes(dark))changes.push(T('Ombre alliée suspendue','Allied Darkness suspended'));
+ const rows=c.received.rows.map(({d,blocked,cancels})=>{
+  const details=[];
+  if(blocked){
+   const reason=weather.has(d.id)&&blocked===c.received.sky?T('Météo remplacée','Weather replaced'):
+    d.filter||d.modifier_ids[0]===blocked.modifier_ids[0]?T('Même effet','Same effect'):
+    heavy(blocked)?T('Priorité de Dread Wrath','Dread Wrath takes priority'):
+    d.modifier_duration_ms<blocked.modifier_duration_ms?T('Durée plus courte','Shorter duration')+' ('+d.modifier_duration_ms/1000+' s < '+blocked.modifier_duration_ms/1000+' s)':
+    T('Même catégorie','Same category');
+   details.push(reason+' · '+T('Priorité à ','Applied instead — ')+debuffName(blocked));
   }
- }
+  else{
+   if(d.damage_mult_pct!==100)details.push(T('Dégâts','Damage')+' ×'+fmtNum(d.damage_mult_pct/100));
+   if(d.armor_modifier_pct)details.push('ARMOR '+d.armor_modifier_pct+'%');
+   if(xpAura(d))details.push('XP ×0.5');
+   if(d.speed_mult_pct!==100)details.push(T('Vitesse','Speed')+' ×'+fmtNum(d.speed_mult_pct/100));
+   if(d.rate&&d.rate!==100)details.push(T('Cadence','Attack rate')+' ×'+fmtNum(d.rate/100));
+   if(d.id==='enemy:dissent')details.push('Vision −97%');
+   if(d.id==='enemy:darkness')details.push(T('Dévoilement −50 %','Shroud clearing −50%'));
+   if(d===c.received.sky&&s.spells?.includes(dark))details.push(T('Ombre alliée suspendue','Allied Darkness suspended'));
+  }
+  if(cancels)details.push(T('Charisme annulé','Leadership cancelled'));
+  return `<div class="received-row ${blocked&&!cancels?'inactive':''}"><div><b>${debuffName(d)}</b><small>${details.join(' · ')}</small></div><button type="button" aria-label="${T('Retirer','Remove')} ${debuffName(d)}" data-fx-remove="${d.id}">×</button></div>`;
+ }).join('');
  const id=(s.spells||[]).find(isFar);
  const extra=!canReceiveExternalModifiers(e)&&e.fx_targets.includes('far')?'<button type="button" class="toggle '+(id?'active':'')+'" '+(id?(config?'data-config-spell-remove':'data-tool-spell-remove')+'="'+id+'" data-tool-prefix="'+prefix+'" data-tool-side="'+side+'"':'data-spell-pick data-spell-value="'+fs+'" data-effect-context="'+(config?'config':'tool')+'" data-effect-prefix="'+prefix+'" data-effect-side="'+side+'"')+'>'+(id?'✓ ':'+ ')+T('Vision lointaine','Farsight')+'</button>':'';
- return '<div class="fx3193">'+extra+'<label>☠️ '+T('Débuff reçu','Received debuff')+'<select '+attr+'>'+opts.map(x=>'<option value="'+x.id+'" '+(d?.id===x.id?'selected':'')+'>'+debuffName(x)+'</option>').join('')+'</select></label>'+
- (changes.length?'<small class="affected">'+changes.join(' · ')+'</small>':'')+
+ return `<div class="fx3193" data-fx-unit="${e.entity_id}" data-fx-prefix="${prefix}" data-fx-side="${side}">${extra}<label>☠️ ${T('Débuffs reçus','Received debuffs')}<select data-fx-add ${attr}><option value="" disabled selected>${T('Ajouter un débuff…','Add a debuff…')}</option><option value="none">${T('Tout retirer','Clear all')}</option>${opts.filter(x=>x.id!=='none'&&!c.received.rows.some(r=>r.d.id===x.id)).map(x=>'<option value="'+x.id+'">'+debuffName(x)+'</option>').join('')}</select></label>${rows}${rows?'<a href="#power-stacking">'+T('Règles de cumul','Stacking rules')+'</a>':''}`+
  (c.spells?.some(x=>x.id===dark)?'<small>'+T('Ombre alliée améliore tes troupes. Pour réduire leur dévoilement, sélectionne Ombre ennemie.','Allied Darkness buffs your troops. Choose Enemy Darkness to reduce their scouting radius.')+'</small>':'')+
  (c.far?'<small>'+T('Vision lointaine · Vision +15 % · Dévoilement +100 % · Portée à distance +15 %. Les deux versions ne se cumulent pas.','Farsight · Vision +15% · Shroud clearing +100% · Ranged reach +15%. The two versions do not stack.')+'</small>':'')+
  (!config?'<small>Vision '+fmtNum(c.vision)+' · '+T('Dévoilement','Shroud clearing')+' '+fmtNum(c.shroud)+' · XP ×'+fmtNum(c.xpFactor)+'</small>':'')+'</div>';
@@ -3827,17 +3890,27 @@ configurator=function(e){
  metric('vision','👁️ Vision',c.vision,e.vision,T('Vision de l’unité','Unit vision'));
  metric('shroud','🌫️ '+T('Dévoilement','Shroud clearing'),c.shroud,e.shroud_range,T('Rayon de brouillard dissipé','Fog of war radius'));
  metric('experience','⭐ '+T('XP gagnée (%)','XP gain (%)'),c.xpFactor*100,100,T('Expérience reçue','Experience earned'));
- if(c.debuff?.id!=='none'){
-  const base=calculateWithState(e,{...s,debuff:'none'});
+ if(c.received.rows.length){
+  const base=calculateWithState(e,{...s,debuff:'none',debuffs:[]});
   const changes=[];
   for(const [label,a,b] of [[T('Dégâts','Damage'),base.dmg,c.dmg],[T('Vitesse','Speed'),base.speed,c.speed],[T('Portée','Range'),base.range,c.range],[T('Dégâts reçus (%)','Incoming damage (%)'),base.incomingFactor*100,c.incomingFactor*100]]){
    if(Math.abs(a-b)>.0001)changes.push(label+' '+fmtNum(a)+' → '+fmtNum(b));
   }
   if(base.attackSpeed?.ms!==c.attackSpeed?.ms)changes.push(T('Intervalle','Interval')+' '+base.attackSpeed.label+' → '+c.attackSpeed.label);
   if(changes.length){const line=document.createElement('small');line.textContent=changes.join('  ·  ');root.querySelector('.fx3193').append(line)}
-  const pill=document.createElement('span');pill.className='pill';pill.textContent='☠️ '+debuffName(c.debuff);root.querySelector('.state-summary')?.append(pill);
+  const pill=document.createElement('span');pill.className='pill';pill.textContent='☠️ '+receivedList(c);root.querySelector('.state-summary')?.append(pill);
  }
  return view.innerHTML;
+};
+const previousGuide=stackingPage;
+stackingPage=function(){
+ const guide=previousGuide(),pos=guide.indexOf('</section>')+10;
+ const section=`<section class="section received-guide"><div class="section-body"><h2>☠️ ${T('Quels débuffs se cumulent ?','Which debuffs stack?')}</h2>
+ <p>${T('Deux pouvoirs différents peuvent appliquer le même malus. Les Crebains et les Chauves-souris des cavernes partagent GenericDebuff et laissent le charisme actif. Ensemble, ils font passer une attaque de 40 à 32 dégâts une seule fois. La Colère redoutable du Roi-Sorcier (Dread Wrath) écarte les débuffs ordinaires et annule le charisme. L’attaque passe alors à 26,8. Sauron et Galadriel utilisent ce même malus et divisent les gains d’XP par deux, même si les deux auras sont présentes.','Different powers can apply the same penalty. Crebain and Cave Bats share GenericDebuff and preserve Leadership. Together they reduce a 40-damage hit to 32 just once. The Witch-king’s Dread Wrath suppresses ordinary debuffs and cancels Leadership, taking that hit to 26.8. Sauron and Galadriel share that penalty and halve XP gain, even when both auras overlap.')}</p>
+ <p>${T('Dans la catégorie DEBUFF, la durée restante compte aussi. À application simultanée, les Paroles venimeuses de Gríma (30 s, −20 % de dégâts) priment sur les Masques de la Mort des Númenóréens noirs à l’impact (5 s, −25 %). Le simulateur compare les durées initiales, sans décompter le temps ni simuler le renouvellement des auras. Retirer un effet recalcule la sélection.','Within DEBUFF, remaining duration also matters. Applied together, Wormtongue’s Venomous Words (30 s, −20% damage) take priority over the Black Númenóreans’ on-hit Death Mask (5 s, −25%). The calculator compares starting durations without simulating elapsed time or aura refreshes. Removing an effect recalculates the selection.')}</p>
+ <p>${T('Un ralentissement indépendant et la réduction du dévoilement par Ombre ennemie peuvent s’ajouter au malus de combat. Terre gelée et Glace noire partagent un seul ralentissement. Pour les météos incompatibles, la dernière sélection est retenue.','An independent slow and Enemy Darkness’s shroud penalty can coexist with the combat penalty. Frozen Land and Black Ice share one slow. For conflicting weather powers, the last selection wins.')}</p>
+ <small class="muted">2.02 v9.9.4 · attributemodifier.ini · ReplaceInCategoryIfLongest · DreadWrathModifier · AntiCategory · FrozenLandSpeedModifier</small></div></section>`;
+ return guide.slice(0,pos)+section+guide.slice(pos);
 };
 document.getElementById('db').textContent=JSON.stringify(DB);
 render();

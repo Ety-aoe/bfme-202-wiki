@@ -17,9 +17,15 @@ GitHub Pages serves the repository root. The public build is the root `index.htm
 
 Gameplay target: **Patch 2.02 v9.9.4**.
 
+## 3.19.4 · Multiple received effects
+
+Profiles, comparison, damage calculation and combat simulation show active and overridden sources. DreadWrathModifier suppresses DEBUFF through AntiCategory. Ordinary DEBUFF entries use ReplaceInCategoryIfLongest. This snapshot assumes simultaneous application and compares configured durations, with stronger damage penalties breaking ties. It does not simulate refreshes or elapsed time. The latest conflicting weather wins. Shared modifiers count once, including FrozenLandSpeedModifier and UnbearableLightDarkness.
+
+Checked against 9.9.4 attributemodifier.ini, the aura definitions and the patch tooltips. In neutralunits.ini, Crebain's AntiCategory line is commented out and WildCaveBats inherits Crebain. Both preserve Leadership despite older patch notes.
+
 ## 3.19.3 · Received effects and scouting
 
-Choose one received effect per target on a profile or in the combat tools. The selected effects use the same calculation. Enemy Darkness reduces ShroudClearingRange by 50%. Allied Darkness grants its troop bonuses. Farsight and its Elrond version share FarSeeing (+15% vision, +100% shroud clearing and +15% ranged reach). Percentages for the same scouting stat are additive. Vision uses the member value, while shroud clearing uses the group value when defined and otherwise the member value. The display models active effects without timers, positional checks or exact fog geometry. The attack period estimate divides by the rate multiplier. XP gain reflects the selected external modifiers, independently of XP awarded on death.
+Profiles and combat tools share the same calculation. Enemy Darkness reduces ShroudClearingRange by 50%. Allied Darkness grants its troop bonuses. Farsight and its Elrond version share FarSeeing (+15% vision, +100% shroud clearing and +15% ranged reach). Percentages for the same scouting stat are additive. Vision uses the member value, while shroud clearing uses the group value when defined and otherwise the member value. The display models active effects without timers, positional checks or exact fog geometry. The attack period estimate divides by the rate multiplier. XP gain reflects the selected external modifiers, independently of XP awarded on death.
 
 ## 3.19.2 · Unit statistics and Ring Hero icons
 
