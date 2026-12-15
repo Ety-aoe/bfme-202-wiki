@@ -48,23 +48,35 @@ with sync_playwright() as pw:
         menu = page.locator('#sideNav a[href="#ring-heroes"]')
         assert menu.count() == 1
         (menu if width > 1050 else page.locator('#main .rhlink')).click()
+        page.locator('.rh details > summary').first.click()
         page.wait_for_selector('#rhraw')
-        assert page.locator('.rhportrait').count() == 2
-        assert page.locator('.rhportrait').first.evaluate('el => el.clientHeight >= el.scrollHeight - 1')
+        assert page.locator('.rhcards .card').count() == 2
         assert page.locator('#rhresult .row').last.inner_text().endswith('15')
         page.select_option('#rhtype', 'HERO_RANGED')
         assert page.locator('#rhresult .row').last.inner_text().endswith('75')
         page.fill('#rhraw','0')
         assert '∞' in page.inner_text('#rhresult')
-        for slug, weapon in [('sauron','SauronMace'),('galadriel','GaladrielSword')]:
-            page.locator(f'.rh nav a[href="#ring-heroes/{slug}"]').click()
-            page.wait_for_selector('.rh article')
+        for hero, weapon, pixels, health in [('MordorSauron_RingHero','SauronMace',64,18125),('ElvenGaladriel_RingHero','GaladrielSword',192,10875)]:
+            page.locator(f'.rhcards a[href="#entity/{hero}"]').click()
+            page.wait_for_selector('.rhskills article')
+            assert page.locator('.entity-title img').first.evaluate('im=>im.naturalWidth')==pixels
             assert weapon in page.inner_text('#main')
-            assert page.locator('.rh article').count()==6
+            assert page.locator('.rhskills article').count()==6
+            page.locator('[data-config="level"][data-value="10"]').click()
+            assert str(health) in page.inner_text('.stats')
+            page.locator('[data-config="stance"]').last.click()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+            page.locator('[data-config-reset]').first.click()
+            if pixels==64:
+                page.locator('a.back').first.click()
+                page.wait_for_selector('.rhcards')
+        assert page.evaluate('''() => {
+            const [a,b]=DB.ring_heroes.map(h=>{const e=entityById(h.id),c=calculated(e);return {e,c,s:c.s}});
+            return [[a,b],[b,a]].map(([x,y])=>calcComponents(x,y,'main').reduce((s,c)=>s+c.final,0))
+        }''')==[310,66]
         page.locator('a[href="#armor/SauronArmor"]').first.click()
         page.wait_for_selector('.armor-detail-used')
-        assert page.locator('.armor-detail-used a[href^="#ring-heroes/"]').count()==2
+        assert page.locator('.armor-detail-used a[href^="#entity/"]').count()==2
         page.evaluate("location.hash='armor-types'")
         page.wait_for_selector('.armor-explorer a[href="#armor/SauronArmor"]')
         page.evaluate("location.hash='home'")
