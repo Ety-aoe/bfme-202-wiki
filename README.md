@@ -17,6 +17,10 @@ GitHub Pages serves the repository root. The public build is the root `index.htm
 
 Gameplay target: **Patch 2.02 v9.9.4**.
 
+## 3.19.0 · Ring Heroes
+
+Open `#ring-heroes` to compare health, armor, effective health and incoming hits. Direct links `#ring-heroes/sauron` and `#ring-heroes/galadriel` cover multiplayer attacks and abilities. The armor index now links both heroes to `SauronArmor`. Violent Tempest lists both tooltip and weapon data pending in-game verification.
+
 ## 3.18.1 · Patch of 7 December 2026
 
 Recruitment time appears in the stat grid and the detailed section. The stacking guide starts collapsed at every screen size.

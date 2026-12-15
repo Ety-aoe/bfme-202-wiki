@@ -45,6 +45,30 @@ with sync_playwright() as pw:
         page.reload()
         page.locator(f'#langSwitch [data-lang="{language}"]').click()
         assert page.locator("html").get_attribute("lang") == language
+        menu = page.locator('#sideNav a[href="#ring-heroes"]')
+        assert menu.count() == 1
+        (menu if width > 1050 else page.locator('#main .rhlink')).click()
+        page.wait_for_selector('#rhraw')
+        assert page.locator('.rhportrait').count() == 2
+        assert page.locator('.rhportrait').first.evaluate('el => el.clientHeight >= el.scrollHeight - 1')
+        assert page.locator('#rhresult .row').last.inner_text().endswith('15')
+        page.select_option('#rhtype', 'HERO_RANGED')
+        assert page.locator('#rhresult .row').last.inner_text().endswith('75')
+        page.fill('#rhraw','0')
+        assert '∞' in page.inner_text('#rhresult')
+        for slug, weapon in [('sauron','SauronMace'),('galadriel','GaladrielSword')]:
+            page.locator(f'.rh nav a[href="#ring-heroes/{slug}"]').click()
+            page.wait_for_selector('.rh article')
+            assert weapon in page.inner_text('#main')
+            assert page.locator('.rh article').count()==6
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+        page.locator('a[href="#armor/SauronArmor"]').first.click()
+        page.wait_for_selector('.armor-detail-used')
+        assert page.locator('.armor-detail-used a[href^="#ring-heroes/"]').count()==2
+        page.evaluate("location.hash='armor-types'")
+        page.wait_for_selector('.armor-explorer a[href="#armor/SauronArmor"]')
+        page.evaluate("location.hash='home'")
+        page.wait_for_selector('#main .rhlink')
         guide = page.locator("#stack-guide")
         assert "🧩" in guide.locator("summary").inner_text()
         assert not guide.evaluate("el => el.open")
@@ -65,7 +89,7 @@ with sync_playwright() as pw:
         total = page.evaluate("""() => {
             const paths = new Set(['home','power-stacking','calculator','compare','combat-simulator',
                 'patch-994','patch-980','powers','debuffs','buildings','quality','creeps','summons',
-                'inn','weapons','modifier-math']);
+                'inn','weapons','modifier-math','ring-heroes','ring-heroes/sauron','ring-heroes/galadriel','armor/SauronArmor','armor-types']);
             document.querySelectorAll('#updates994 a').forEach(a => paths.add(a.hash.slice(1)));
             const lists = {faction:DB.factions, entity:DB.entities, building:DB.building_catalog,
                 spellpower:DB.spellbook_powers, creep:DB.creep_catalog, summon:DB.summon_catalog};

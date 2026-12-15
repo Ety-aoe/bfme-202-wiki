@@ -316,7 +316,7 @@ function powerDetailPage(id){const p=powerSummonById(id);if(!p)return powersPage
 function stackingPage(){const R=DB.combat_effects.stacking_simple?.[lang==='fr'?'fr':'en']||{};return `<section class="hero"><div class="eyebrow">Powers · Mechanics</div><h1>${lang==='fr'?'Charisme, Renforcement et Sorts':'Leadership, Buffs and Spells'}</h1><p>${R.summary}</p></section><section class="section"><div class="section-body"><div class="stack-simple-rule">${lang==='fr'?'1 👑 Charisme (Leadership) + 1 ✨ Renforcement (Buff) + plusieurs 🔮 Sorts (Spells) différents':'1 👑 Leadership + 1 ✨ Buff + several different 🔮 Spells'}</div><div class="three-lanes"><div class="lane lead"><h3>👑 ${lang==='fr'?'Charisme':'Leadership'} <small>(Leadership)</small></h3><p>${R.leadership}</p><div class="stack-example bad">👑 + 👑 = ❌</div></div><div class="lane buff"><h3>✨ ${lang==='fr'?'Renforcement':'Buff'} <small>(Buff)</small></h3><p>${R.buff}</p><div class="stack-example bad">✨ + ✨ = ❌</div></div><div class="lane spell"><h3>🔮 ${lang==='fr'?'Sort':'Spell'} <small>(Spell)</small></h3><p>${R.spell}</p><div class="stack-example good">🔮 A + 🔮 B = ✅</div><div class="stack-example bad">🔮 A + 🔮 A = ❌</div></div></div><div class="stack-cross"><b>${lang==='fr'?'Entre familles différentes :':'Between different families:'}</b><br>👑 + ✨ = ✅ &nbsp; · &nbsp; 👑 + 🔮 = ✅ &nbsp; · &nbsp; ✨ + 🔮 = ✅<br><strong>${R.rule}</strong></div><div class="tooltip-warning">ℹ ${R.targeting}</div><p style="margin-top:14px"><a class="pill subtle" href="#modifier-math">🧮 ${lang==='fr'?'Pourquoi certains % tooltip diffèrent des valeurs moteur':'Why some tooltip percentages differ from engine values'} →</a></p></div></section><section class="section"><div class="section-title"><h2>📚 ${lang==='fr'?'Effets disponibles dans le configurateur':'Effects available in the configurator'}</h2></div><div class="section-body"><div class="effect-catalog-columns"><div><h3>👑 ${lang==='fr'?'Charismes':'Leaderships'}</h3>${(DB.combat_effects.leadership||[]).filter(x=>x.id!=='none').map(x=>`<div class="effect-source">${image(x.icon,'mini-thumb')}<span>${effectName(x)}</span></div>`).join('')}</div><div><h3>✨ ${lang==='fr'?'Renforcements':'Buffs'}</h3>${(DB.combat_effects.buff||[]).filter(x=>x.id!=='none').map(x=>`<div class="effect-source">${image(x.icon,'mini-thumb')}<span>${effectName(x)}</span></div>`).join('')}</div><div><h3>🔮 ${lang==='fr'?'Sorts':'Spells'}</h3>${(DB.combat_effects.spell||[]).filter(x=>x.id!=='none').map(x=>`<div class="effect-source">${image(x.icon,'mini-thumb')}<span>${effectName(x)}</span></div>`).join('')}</div></div></div></section>`}
 function damagePage(){return damageIndexPage()}
 function armorPage(){return armorIndexPage()}
-function render(){document.documentElement.lang=lang;$$('#langSwitch button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));const h=location.hash||'#home';let page;if(h.startsWith('#entity/'))page=entity(decodeURIComponent(h.slice(8)));else if(h.startsWith('#faction/'))page=factionPage(decodeURIComponent(h.slice(9)));else if(h==='#inn')page=innPage();else if(h.startsWith('#creep/'))page=creepDetailPage(decodeURIComponent(h.slice(7)));else if(h==='#creeps')page=creepsPage();else if(h.startsWith('#summon/'))page=summonDetailPage(decodeURIComponent(h.slice(8)));else if(h==='#summons')page=summonsPage();else if(h.startsWith('#power/'))page=powerDetailPage(decodeURIComponent(h.slice(7)));else if(h==='#powers')page=powersPage();else if(h.startsWith('#spellbook/'))page=spellbookPage(decodeURIComponent(h.slice(11)));else if(h.startsWith('#spellpower/'))page=spellPowerDetail(decodeURIComponent(h.slice(12)));else if(h==='#power-stacking')page=stackingPage();else if(h==='#modifier-math')page=modifierMathPage();else if(h.startsWith('#damage/'))page=damageDetailPage(decodeURIComponent(h.slice(8)));else if(h==='#damage-types')page=damagePage();else if(h.startsWith('#armor/'))page=armorDetailPage(decodeURIComponent(h.slice(7)));else if(h==='#armor-types')page=armorPage();else if(h.startsWith('#weapon/'))page=weaponDetailPage(decodeURIComponent(h.slice(8)));else if(h==='#weapon-types')page=weaponIndexPage();else if(h==='#compare')page=comparatorPage();else if(h==='#damage-calculator')page=damageCalculatorPage();else if(h==='#quality')page=qualityPage();else page=home();$('#main').innerHTML=page;renderSidebar();bindFactionFilters();bindInnFilters();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=lang;$$('#langSwitch button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));const h=location.hash||'#home';let page;if(window.ringHeroesPage && (h==='#ring-heroes'||h.startsWith('#ring-heroes/')))page=window.ringHeroesPage();else if(h.startsWith('#entity/'))page=entity(decodeURIComponent(h.slice(8)));else if(h.startsWith('#faction/'))page=factionPage(decodeURIComponent(h.slice(9)));else if(h==='#inn')page=innPage();else if(h.startsWith('#creep/'))page=creepDetailPage(decodeURIComponent(h.slice(7)));else if(h==='#creeps')page=creepsPage();else if(h.startsWith('#summon/'))page=summonDetailPage(decodeURIComponent(h.slice(8)));else if(h==='#summons')page=summonsPage();else if(h.startsWith('#power/'))page=powerDetailPage(decodeURIComponent(h.slice(7)));else if(h==='#powers')page=powersPage();else if(h.startsWith('#spellbook/'))page=spellbookPage(decodeURIComponent(h.slice(11)));else if(h.startsWith('#spellpower/'))page=spellPowerDetail(decodeURIComponent(h.slice(12)));else if(h==='#power-stacking')page=stackingPage();else if(h==='#modifier-math')page=modifierMathPage();else if(h.startsWith('#damage/'))page=damageDetailPage(decodeURIComponent(h.slice(8)));else if(h==='#damage-types')page=damagePage();else if(h.startsWith('#armor/'))page=armorDetailPage(decodeURIComponent(h.slice(7)));else if(h==='#armor-types')page=armorPage();else if(h.startsWith('#weapon/'))page=weaponDetailPage(decodeURIComponent(h.slice(8)));else if(h==='#weapon-types')page=weaponIndexPage();else if(h==='#compare')page=comparatorPage();else if(h==='#damage-calculator')page=damageCalculatorPage();else if(h==='#quality')page=qualityPage();else page=home();$('#main').innerHTML=page;renderSidebar();bindFactionFilters();bindInnFilters();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const od=e.target.closest('[data-open-drawer]');if(od){const drawer=document.getElementById('mechanicDrawer'),back=document.getElementById('drawerBackdrop');document.getElementById('drawerContent').innerHTML=drawerContent(od.dataset.openDrawer,od.dataset.entityId);drawer.classList.add('open');back.classList.add('open');return}const cd=e.target.closest('[data-close-drawer]');if(cd){document.getElementById('mechanicDrawer').classList.remove('open');document.getElementById('drawerBackdrop').classList.remove('open');return}const l=e.target.closest('[data-lang]');if(l){setLang(l.dataset.lang);return}const cfg=e.target.closest('[data-config]');if(cfg){const h=location.hash;if(!h.startsWith('#entity/'))return;const ent=entityById(decodeURIComponent(h.slice(8))),s=configState(ent),k=cfg.dataset.config;if(k==='level')s.level=Number(cfg.dataset.value);else if(k==='stance')s.stance=cfg.dataset.value;else if(k==='weapon'||k==='armor')s[k]=!s[k];else if(k==='formation')s.formation=cfg.dataset.value;else if(k==='weaponMode')s.weaponMode=cfg.dataset.value;else if(k==='mounted')s.mounted=cfg.dataset.value==='1';$('#main').innerHTML=entity(ent.entity_id);return}const tech=e.target.closest('[data-tech-toggle]');if(tech){const b=tech.nextElementSibling,open=b.classList.contains('hidden');b.classList.toggle('hidden');tech.textContent=open?t('hide'):t('technical')}});
 
 
@@ -1809,7 +1809,7 @@ render();
   document.addEventListener('click',e=>{if(e.target.closest('[data-effect-pick],[data-spell-pick],[data-tool-spell-remove]'))repaint315()});
 
   const configBefore315=configurator;
-  configurator=function(e){return configBefore315(e).replace(/v3\.(?:12|13|14)(?:\.\d+)?/g,'v3.18.1')};
+  configurator=function(e){return configBefore315(e).replace(/v3\.(?:12|13|14)(?:\.\d+)?/g,'v3.19.0')};
   render();
 })();
 </script>
@@ -1837,7 +1837,7 @@ const oldSummon=summonDetailPage;summonDetailPage=function(id){const s=summonByI
 const oldCreeps=creepsPage;creepsPage=function(){return noteBox('creeps')+oldCreeps()};
 const oldCreep=creepDetailPage;creepDetailPage=function(id){return noteBox('creeps')+oldCreep(id)};
 const oldSummons=summonsPage;summonsPage=function(){return `<p class="patch980-stat">${tr('9.8.0 : les unités invoquées ne génèrent plus d’XP ni de points de pouvoir pour leur joueur.','9.8.0: summoned units no longer generate experience or Power Points for their player.')}</p>`+oldSummons()};
-const oldHome=home;home=function(){return `<section class="patch980-home"><div><span class="eyebrow">07.12.2026 · WIKI 3.18.1</span><h2>Patch 2.02 · 9.9.4</h2><p>${tr('Retrouve les changements des neuf mises à jour depuis la 9.8.0 et accède aux fiches concernées.','Explore nine updates since 9.8.0 and jump to the affected cards.')}</p></div><a class="patch980-button" href="#patch-994">${tr('Voir les changements','Browse changes')} →</a></section>`+oldHome()};
+const oldHome=home;home=function(){return `<section class="patch980-home"><div><span class="eyebrow">07.12.2026 · WIKI 3.19.0</span><h2>Patch 2.02 · 9.9.4</h2><p>${tr('Retrouve les changements des neuf mises à jour depuis la 9.8.0 et accède aux fiches concernées.','Explore nine updates since 9.8.0 and jump to the affected cards.')}</p></div><a class="patch980-button" href="#patch-994">${tr('Voir les changements','Browse changes')} →</a></section>`+oldHome()};
 function patchPage(){
  const sections=lang==='fr'?PATCH980_SECTIONS_FR:PATCH980_SECTIONS;
  const summaries=[
@@ -2695,15 +2695,15 @@ main .section-body p.muted{overflow-wrap:anywhere}
 (() => {
 'use strict';
 // Apply after the 9.8.0 and 3.17 transforms so every tool uses the same records.
-document.querySelector('footer.footer').textContent='BFME 2 RotWK · Patch 2.02 v9.9.4 · Wiki 3.18.1';
+document.querySelector('footer.footer').textContent='BFME 2 RotWK · Patch 2.02 v9.9.4 · Wiki 3.19.0';
 const changes = [
 [["meta","gameplay_patch"],"2.02 v9.9.4"],
 [["meta","patch"],"2.02 v9.9.4"],
-[["meta","wiki_version"],"3.18.1"],
+[["meta","wiki_version"],"3.19.0"],
 [["meta","localization_source"],"Existing French glossary and editorial translations"],
 [["meta","english_localization_key_count"],14141],
-[["meta","version"],"3.18.1"],
-[["meta","wiki_build"],"v3.18.1-patch994"],
+[["meta","version"],"3.19.0"],
+[["meta","wiki_build"],"v3.19.0-patch994"],
 [["meta","patch_source"],"data/ini · lotr.str · 2.02 Patch Notes (2026-12-07)"],
 [["meta","patch_data_status"],"See #patch-994 for source differences"],
 [["entities",1,"crush_revenge","nuggets",0,"damage_scalars",3],"20% ANY +DwarvenBattleWagon"],
@@ -3292,7 +3292,7 @@ const changes = [
 [["creep_catalog",4,"units",1,"health"],400],
 [["creep_catalog",4,"units",1,"xp_award"],10],
 [["creep_catalog",5,"units",0,"bounty"],375],
-[["release_quality","version"],"3.18.1"],
+[["release_quality","version"],"3.19.0"],
 [["release_quality","patch"],"2.02 v9.9.4"],
 [["release_quality","resolved_armor_profiles"],156],
 [["release_quality","source_policy"],"9.9.4 INI data and patch notes applied to the existing community database. See #patch-994 for differences."],
@@ -3463,6 +3463,142 @@ render=function(){
    else main.insertAdjacentHTML('afterbegin',box);
   }
  }
+};
+document.getElementById('db').textContent=JSON.stringify(DB);
+render();
+})();
+</script>
+<style>
+.rh{--accent:#ebc47e; font-variant-numeric:tabular-nums}
+.rh.gala{--accent:#9ce3d6}
+.rh .rhgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rh .rhbox,.rhlink{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,24px);margin-bottom:16px;min-width:0}
+.rh .rhportrait{background:radial-gradient(ellipse at 92% 0%,#78332170,transparent 64%),linear-gradient(120deg,#201a1d,#141b27);display:block}
+.rh .rhportrait.light{--accent:#9ce3d6;background:radial-gradient(ellipse at 92% 0%,#297d7960,transparent 64%),linear-gradient(120deg,#14272d,#141b27)}
+.rh .rhportrait:hover,.rhlink:hover{border-color:var(--accent,var(--gold))}
+.rh .seal{width:64px;float:right;color:var(--accent);margin-left:6px}
+.rh h1,.rh h2,.rh h3{margin:0 0 8px;line-height:1.25;color:var(--accent)}
+.rh h1,.rh h2{font-family:Georgia,serif}
+.rh h1{font-size:clamp(26px,3vw,39px)}
+.rh h2{font-size:25px}
+.rh p{margin:6px 0 14px}
+.rh small,.rh .muted{color:#b4c4d6}
+.rh .kicker{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.rh .metric{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;clear:both;margin:14px 0}
+.rh .metric div{padding:9px 8px;background:#090e197d;border:1px solid #ffffff14;border-radius:10px}
+.rh .metric b,.rh .metric small{display:block}
+.rh .metric b{font-size:17px;color:var(--accent)}
+.rh nav,.rh .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.rh nav a,.rh .tag{border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600}
+.rh nav a:hover,.rh nav a[aria-current=page]{background:var(--accent);color:#101725!important}
+.rh .controls label{display:grid;gap:5px;flex:1;min-width:130px;font-size:13px}
+.rh input,.rh select{width:100%;min-width:0;padding:9px;background:#0b131f;border:1px solid #42546c;border-radius:8px;color:var(--text)}
+.rh .row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rh .row>*:not(:first-child){text-align:right}
+.rh .row strong,.rh a:not(.rhportrait),.rhlink{color:var(--accent,var(--gold2))}
+.rh .track{height:5px;background:#2c3949;border-radius:4px;overflow:hidden;margin-top:6px}
+.rh .track i{display:block;background:var(--accent);height:100%}
+.rh article{padding:15px 0;border-bottom:1px solid var(--line)}
+.rh article:last-child{border:0;padding-bottom:0}
+.rh article header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;position:static;background:none;padding:0;border:none}
+.rh article h3{font-size:17px;margin:0}
+.rh article p{margin-bottom:0}
+.rh .tag{color:var(--accent)}
+.rh details{overflow-wrap:anywhere}
+.rh summary{cursor:pointer;color:var(--accent);font-weight:600}
+.rhlink{display:block;margin:12px 0}
+#sideNav a[href="#ring-heroes"]{color:var(--gold2)}
+@media(max-width:760px){.rh .rhgrid{grid-template-columns:1fr;gap:0}.rh .row{font-size:12px}.rh .seal{width:48px}.rh .metric{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(()=>{
+const T=(fr,en)=>lang==='fr'?fr:en;
+const title=()=>T('Héros de l’Anneau','Ring Heroes');
+const heroes=DB.ring_heroes=[
+ {slug:'sauron',name:'Sauron',id:'MordorSauron_RingHero',hp:12500,speed:45,regen:75,weapon:'SauronMace',reach:11.5,radius:85,arc:80,windup:1000,fire:1833,delay:1833,hits:[['SIEGE',1000,20],['MAGIC',1000,40],['HERO',500,100]]},
+ {slug:'galadriel',name:'Galadriel',id:'ElvenGaladriel_RingHero',hp:7500,speed:65,regen:50,weapon:'GaladrielSword',reach:30,radius:75,arc:75,windup:550,fire:800,delay:500,hits:[['MAGIC',1000,40],['SIEGE',300,20],['SIEGE',200,100]]}
+];
+const armor=DB.armors.SauronArmor={DEFAULT:'10%',PIERCE:'10%',HERO:'50%',STRUCTURAL:'25%'};
+const path=h=>'#ring-heroes/'+h.slug;
+const n=x=>x.toLocaleString(T('fr-FR','en-US'),{maximumFractionDigits:3});
+const hp=()=>T('PV','HP');
+const metrics=items=>'<div class="metric">'+items.map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div>';
+const row=(...cells)=>'<div class="row">'+cells.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+const card=(a,b)=>'<section class="rhbox"><h2>'+a+'</h2>'+b+'</section>';
+const seal=g=>'<svg class="seal" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" opacity=".45"/>'+(g?'<path d="M40 9L46 32L65 40L46 46L40 71L34 46L15 40L34 32Z M22 22L40 31L58 22L49 40L58 58L40 49L22 58L31 40Z"/><path fill="currentColor" d="M40 30L44 40L40 50L36 40Z"/>':'<path d="M11 40Q40 9 69 40Q40 71 11 40Z M21 23Q20 11 35 28 M59 23Q60 11 45 28 M23 51L29 62L34 55L40 69L46 55L51 62L57 51"/><circle cx="40" cy="40" r="13"/><path fill="currentColor" d="M40 23Q49 40 40 57Q31 40 40 23Z"/>')+'</svg>';
+function rhportrait(h,full){
+ const g=h===heroes[1],tag=full?'section':'a';
+ return '<'+tag+' class="rhbox rhportrait '+(g?'light':'')+'" '+(full?'':'href="'+path(h)+'"')+'>'+seal(g)+'<div class="kicker">'+(g?T('Forces du Bien','Forces of Good'):T('Forces du Mal','Forces of Evil'))+'</div><h2>'+h.name+'</h2><p>'+(g?T('Hommes de l’Ouest · Elfes · Nains','Men of the West · Elves · Dwarves'):'Mordor · Isengard · '+T('Gobelins','Goblins')+' · Angmar')+'</p>'+
+ metrics([[T('Santé','Health'),n(h.hp)+' '+hp()],[T('Vitesse','Speed'),h.speed],[T('Soin hors combat','Out of combat'),'+'+h.regen+' '+hp()+'/s'],[T('Dégâts bruts','Raw damage'),n(h.hits.reduce((a,x)=>a+x[1],0))]])+
+ (full?'<small>'+h.id+' · SauronArmor</small>':'<b style="color:var(--accent)">'+T('Attaque et pouvoirs','Attack and abilities')+' →</b>')+'</'+tag+'>';
+}
+function defense(){
+ const types=['HERO','STRUCTURAL','PIERCE','HERO_RANGED','SLASH','SPECIALIST','CAVALRY','CRUSH','SIEGE','MAGIC','FLAME','FROST','POISON','DEFAULT'];
+ return card(T('Armure commune','Shared armor')+' · SauronArmor',
+ '<p>'+T('Les pourcentages indiquent la part des dégâts reçue. À dégâts bruts égaux, HERO inflige cinq fois plus de dégâts que PIERCE. HERO_RANGED utilise la valeur par défaut.','Percentages show damage taken. For the same raw hit, HERO deals five times as much as PIERCE. HERO_RANGED uses the default value.')+'</p>'+
+ row(T('Type de dégâts','Damage type'),T('Reçus','Taken'),T('Réduction','Reduction'))+
+ Object.entries(armor).map(([k,v])=>row(k==='DEFAULT'?k:'<a href="#damage/'+k+'">'+k+'</a>','<strong>'+v+'</strong><div class="track"><i style="width:'+v+'"></i></div>',100-parseInt(v)+'%')).join('')+
+ '<h3 style="margin-top:20px">'+T('Simuler un impact','Simulate a hit')+'</h3><div class="controls"><label>'+T('Dégâts bruts','Raw damage')+'<input id="rhraw" type="number" min="0" max="10000000" value="1000" step="any"></label><label>'+T('Type de dégâts','Damage type')+'<select id="rhtype">'+types.map(k=>'<option>'+k+'</option>').join('')+'</select></label></div><div id="rhresult" aria-live="polite"></div><p class="muted">'+T('Hypothèse : une seule composante, à pleine santé, sans soin, posture, bonus ni multiplicateur de cible. Pour une attaque mixte, additionne les dégâts reçus de chaque composante.','Assumes a single damage component at full health, without healing, stance, buffs or target scalars. For a mixed hit, add the damage taken from each component.')+'</p><a href="#armor/SauronArmor">'+T('Matrice complète','Full matrix')+' →</a>');
+}
+function update(){
+ const out=document.getElementById('rhresult');if(!out)return;
+ const input=document.getElementById('rhraw'),raw=input.valueAsNumber,k=document.getElementById('rhtype').value;
+ if(!input.validity.valid||!Number.isFinite(raw)){out.textContent=T('Saisis une valeur entre 0 et 10 000 000.','Enter a value between 0 and 10,000,000.');return}
+ const rate=parseInt(armor[k]||armor.DEFAULT),hit=raw*rate/100;
+ out.innerHTML='<strong>'+n(raw)+' × '+rate+'% = '+n(hit)+' '+T('dégâts reçus','damage taken')+'</strong>'+row(T('Héros','Hero'),T('PV restants','HP left'),T('Coups pour tuer','Hits to kill'))+heroes.map(h=>row(h.name,n(Math.max(0,h.hp-hit)),hit?n(Math.ceil(h.hp/hit)):'∞')).join('');
+}
+document.addEventListener('input',e=>{if(['rhraw','rhtype'].includes(e.target.id))update()});
+function attack(h){
+ const g=h===heroes[1],all=[...h.hits,['<b>Total</b>',h.hits.reduce((a,x)=>a+x[1],0),0]];
+ return card(g?T('Épée de Galadriel','Galadriel’s sword'):T('Masse de Sauron','Sauron’s mace'),
+ metrics([[T('Portée','Reach'),n(h.reach)],[T('Rayon','Radius'),h.radius],[T('Angle','Arc'),h.arc+'°'],[T('Préattaque','Wind-up'),n(h.windup)+' ms']])+
+ row('Type',T('Brut','Raw'),T('Contre un héros','Against a hero'))+all.map(([k,d,m])=>row(k,n(d),m?n(d*m/100)+' ('+m+'%)':'<b>'+n(h.hits.reduce((a,x)=>a+x[1]*x[2]/100,0))+'</b>')).join('')+
+ '<p>'+T('Les multiplicateurs contre les héros s’appliquent avant l’armure. ','Hero scalars apply before armor. ')+(g?T('Malgré son nom GALADRIEL_HERO_DAMAGE, la troisième composante est de type SIEGE. Contre Sauron, les trois composantes infligent ensemble 66 PV.','Despite the name GALADRIEL_HERO_DAMAGE, the third component uses SIEGE. Against Sauron, all three components deal 66 HP combined.'):T('Contre Galadriel, le coup retire 20 + 40 + 250 = 310 PV.','Against Galadriel, the hit removes 20 + 40 + 250 = 310 HP.'))+'</p><p>'+(g?T('Projection de force 90 sur 70°. Les machines, héros et monstres sont exclus.','Knockback strength 90 over 70°. Excludes machines, heroes and monsters.'):T('Projection de force 120 sur 80°. Les héros et monstres font partie des cibles possibles.','Knockback strength 120 over 80°. Heroes and monsters are valid targets.'))+'</p><small>'+h.weapon+' · DelayBetweenShots '+h.delay+' ms · FiringDuration '+h.fire+' ms · PER_SHOT</small>');
+}
+function powers(h){
+ const g=h===heroes[1],passive=T('Passif','Passive');
+ const list=[
+ [g?T('Dame de Lumière','Lady of Light'):T('Ténèbres insoutenables','Unbearable Darkness'),passive,T('Rayon 300. Les fantassins et cavaliers ennemis éligibles perdent leur charisme, infligent 33 % de dégâts en moins et gagnent moitié moins d’expérience. L’infobulle indique −33 % d’armure. Le modificateur interne ARMOR vaut −50 %. L’aura se renouvelle toutes les 2 s.','Radius 300. Eligible enemy infantry and cavalry lose Leadership, deal 33% less damage and earn half XP. The tooltip lists −33% armor. The internal ARMOR modifier is −50%. The aura refreshes every 2 s.')],
+ [T('Fureur terrible','Terrible Fury'),'3 min',T('Rayon 200. Provoque la peur et annule le charisme. Pendant 20 s, les troupes éligibles infligent 33 % de dégâts en moins et subissent un malus d’armure. Le filtre exclut notamment les héros et les monstres. L’immunité à la peur et à la terreur protège de la panique.','Radius 200. Causes fear and cancels Leadership. Eligible troops deal 33% less damage and suffer an armor penalty for 20 s. The filter excludes heroes and monsters. Fear and terror immunity prevents panic.')],
+ ...(g?[
+ [T('Grâce elfique','Elven Grace'),'3 min 30 s',T('Zone fixe de rayon 350 pendant 30 s. Soigne les alliés de 8 PV toutes les 30 ms (environ 267 PV/s), reconstitue les bataillons et protège de la peur et de la terreur. L’infobulle annonce trois remplacements par bataillon et 7 s d’étourdissement des ennemis.','Stationary radius of 350 for 30 s. Heals allies for 8 HP every 30 ms (about 267 HP/s), replenishes battalions and protects against fear and terror. The tooltip lists three replacements per battalion and a 7 s enemy stun.')],
+ [T('Tempête violente','Violent Tempest'),'4 min',T('Trois rafales de 50 dégâts de gel attirent les cibles vers le centre (rayon 250, à 0, 2,5 et 5 s). Vitesse et cadence d’attaque passent à 66,6 % pendant 20 s. Les éclairs frappent à 2, 4,5 et 7 s dans un rayon de 100.','Three 50-damage frost gusts pull targets inward (radius 250, at 0, 2.5 and 5 s). Movement and attack speed drop to 66.6% for 20 s. Lightning strikes at 2, 4.5 and 7 s within radius 100.')+'<br><small>'+T('Écart à vérifier en jeu. L’infobulle annonce au total 2 100 feu + 1 200 magie. L’arme du patch référence 2 000 feu + 850 magie par éclair, avec un multiplicateur de 200 % contre les héros et bâtiments.','Needs in-game verification. The tooltip lists 2,100 flame + 1,200 magic in total. The patch weapon references 2,000 flame + 850 magic per bolt with a 200% scalar against heroes and structures.')+'</small>'],
+ [T('Colère de la nature','Nature’s Wrath'),'5 min',T('Tornade mobile pendant 60 s, vitesse 20. L’infobulle annonce 600 dégâts HERO/s. Chaque impulsion comporte deux zones de 120 dégâts au rayon 30 et 30 au rayon 70. Les bâtiments en reçoivent 35 % avant armure.','A mobile tornado lasts 60 s at speed 20. The tooltip lists 600 HERO damage/s. Each pulse has two zones dealing 120 damage within 30 and 30 within 70. Structures receive 35% before armor.')]
+ ]:[
+ [T('Domination du Seigneur des Ténèbres','Dark Lord’s Dominion'),passive,T('Rayon 300. Les troupes alliées éligibles gagnent 25 % de dégâts, 25 % d’armure selon l’infobulle (ARMOR +20 % en interne) et 50 % d’expérience. Elles résistent à la peur et à la terreur. Le charisme se cumule avec les buffs et les sorts.','Radius 300. Eligible allied troops gain 25% damage, 25% armor per tooltip (internal ARMOR +20%) and 50% XP. Grants fear and terror resistance. Leadership stacks with buffs and spells.')],
+ [T('Feux du Destin','Fires of Doom'),'4 min',T('Portée 500. L’impact principal survient après 2,5 s. Quatre zones concentriques de rayons 50, 100, 150 et 200 infligent 1 815, 1 815, 1 815 et 2 000 dégâts de siège. Au centre, le total brut atteint 7 445. Les héros ordinaires en reçoivent 25 % avant armure. Le sol prend feu.','Range 500. The main impact lands after 2.5 s. Four overlapping zones of radius 50, 100, 150 and 200 deal 1,815, 1,815, 1,815 and 2,000 siege damage. The center takes 7,445 raw damage. Standard heroes take 25% before armor. Sets the ground ablaze.')],
+ [T('Courroux infernal','Infernal Wrath'),'5 min',T('Onde de choc autour de Sauron. Inflige 2 000 dégâts magiques et 750 de feu dans un rayon de 300. La projection atteint un rayon de 500. Le dragon invoqué reçoit 50 % de chaque composante avant armure.','Shockwave around Sauron. Deals 2,000 magic and 750 flame damage within 300. Knockback reaches 500. The summoned dragon takes 50% of each component before armor.')]
+ ])];
+ return card(T('Pouvoirs et temps de recharge','Abilities and cooldowns'),list.map(([name,time,text])=>'<article><header><h3>'+name+'</h3><span class="tag">'+time+'</span></header><p>'+text+'</p></article>').join('')+'<article><h3>'+T('Météo à l’arrivée','Weather on arrival')+'</h3><p>'+(g?T('Pluie glaciale','Freezing Rain'):T('Ténèbres','Darkness'))+' · '+T('4 min configurées. Le fichier du héros prévoit un déclenchement automatique.','Configured for 4 min. The hero file specifies an automatic trigger.')+'</p></article>');
+}
+function page(h){
+ const link=(url,label)=>'<a href="'+url+'" '+(location.hash===url?'aria-current="page"':'')+'>'+label+'</a>';
+ return '<div class="rh '+(h===heroes[1]?'gala':'')+'"><div class="kicker">RotWK · 2.02 v9.9.4</div><h1>'+title()+'</h1><nav>'+link('#ring-heroes',T('Comparatif','Overview'))+heroes.map(x=>link(path(x),x.name)).join('')+'</nav>'+
+ (h?rhportrait(h,true):'<div class="rhgrid">'+heroes.map(x=>rhportrait(x,false)).join('')+'</div>')+
+ defense()+(h?attack(h)+powers(h):card(T('Résistance en dégâts bruts','Effective health'),'<p>'+T('Dégâts cumulés nécessaires pour vaincre chaque héros, avant réduction par son armure et sans régénération.','Total incoming damage needed to defeat each hero before armor reduction, with no healing.')+'</p>'+row('Type','Sauron','Galadriel')+['HERO','STRUCTURAL','PIERCE','DEFAULT'].map(k=>row(k,...heroes.map(x=>n(x.hp*100/parseInt(armor[k]))))).join('')))+
+ card(T('Recrutement et survie','Recruitment and survival'),T('En multijoueur avec les Héros de l’Anneau activés, élimine Gollum, récupère l’Anneau Unique et rapporte-le à ta forteresse. Ta faction détermine le héros disponible.','In multiplayer with Ring Heroes enabled, defeat Gollum, pick up the One Ring and bring it to your fortress. Your faction determines which hero you can recruit.')+
+ metrics([[T('Coût','Cost'),n(10000)],[T('Recrutement','Recruitment'),'3 min'],[T('Commandement','Command points'),0],[T('Prime','Bounty'),n(1000)],[T('Vision','Vision'),175],[T('Brouillard dévoilé','Shroud clearing'),300]])+
+ '<p>'+T('La régénération commence après 15 s hors combat. À la mort du héros, l’Anneau tombe au sol. Il faut le récupérer pour recruter à nouveau.','Regeneration begins after 15 s out of combat. When the hero dies, the Ring drops. Recover it to recruit again.')+'</p><strong>'+T('Explosion à la mort','Death explosion')+'</strong> · '+T('2 000 dégâts magiques dans un rayon de 250. Les alliés ne subissent aucun dégât direct. La projection s’étend jusqu’à 500.','2,000 magic damage within 250. Allies take no direct damage. Knockback reaches 500.'))+
+ '<details class="rhbox"><summary>'+T('Sources et méthode','Sources and method')+'</summary><p>'+T('Données multijoueur du patch 2.02 v9.9.4. Les variantes Custom sont exclues. Les calculs utilisent les valeurs brutes du patch sans arrondis du moteur. Les noms français sont des traductions du wiki.','Multiplayer data from patch 2.02 v9.9.4. Custom variants excluded. Calculations use raw patch values without engine rounding. French names are wiki translations.')+'</p><small>MordorSauron_RingHero · ElvenGaladriel_RingHero<br>sauron.ini · galadriel.ini · playertemplate.ini · gamedata.ini · armor.ini · weapon.ini · specialpower.ini · attributemodifier.ini · commandset.ini · objectcreationlist.ini · system.ini · neutralunits.ini · englishpatch202.big</small></details></div>';
+}
+const users=armorUsageEntries;
+armorUsageEntries=function(id){return id==='SauronArmor'?heroes.map(h=>({kind:title(),href:path(h),title:h.name,subtitle:n(h.hp)+' '+hp()})):users(id)};
+DB.armor_profile_index.unshift({label_fr:'Héros de l’Anneau',label_en:'Ring Heroes',profiles:['SauronArmor']});
+const oldSidebar=renderSidebar;
+renderSidebar=function(){
+ oldSidebar();
+ const active=location.hash.split('/')[0]==='#ring-heroes';
+ const target=document.querySelector('#sideNav a[href="#buildings"]');
+ if(target)target.insertAdjacentHTML('beforebegin','<a href="#ring-heroes" class="'+(active?'active':'')+'">💍 '+title()+'</a>');
+};
+window.ringHeroesPage=()=>page(heroes.find(h=>path(h)===location.hash));
+const oldHome=home;
+home=function(){return '<a href="#ring-heroes" class="rhlink">💍 '+title()+' · Sauron &amp; Galadriel →</a>'+oldHome()};
+const oldRender=render;
+render=function(){
+ oldRender();
+ if(location.hash==='#armor/SauronArmor')document.getElementById('main').insertAdjacentHTML('afterbegin','<a class="rhlink" href="#ring-heroes">💍 '+title()+' · '+T('Simuler les dégâts','Simulate damage')+' →</a>');
+ update();
 };
 document.getElementById('db').textContent=JSON.stringify(DB);
 render();
