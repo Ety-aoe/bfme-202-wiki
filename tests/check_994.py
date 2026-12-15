@@ -1,0 +1,99 @@
+"""Run with Python, Playwright and Chromium. No web server required."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or None)
+    page = browser.new_page()
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto((root / "index.html").as_uri())
+    page.evaluate("""() => {
+        const check = (v, label) => { if (!v) throw Error(label); };
+        const guardian = entityById('DwarvenGuardianHorde');
+        const rage = 'spell:DwarvenDain:Command_SpecialAbilityDainMightyRage';
+        const state = {
+            buff:'buff:Command_SpellBookRallyingCall',
+            leadership:'lead:DwarvenDain:Command_SpecialAbilityDainLeadership',
+            spells:[rage, rage]
+        };
+        const result = calculateWithState(guardian, state);
+        check(result.spells.length === 1, 'Duplicate spell');
+        check(result.damageMult === 1.33 * 1.25 * 1.25, 'Stacked damage');
+        check(result.rawArmorBonus === 25 + 20 + 20, 'Raw armour modifiers');
+        const wolf = calculateWithState(entityById('AngmarWolfRiders'), {});
+        check(wolf.crush.scalars.includes('120% ANY +DwarvenGuardian'), 'Trample');
+        check(DB.armors.WolfRiderArmor.SLASH === '70%', 'Wolf armour');
+        check(DB.armors.DrogothArmor.SLASH === '80%', 'Drogoth');
+        check(DB.armors.BattleWagonArmorHeavy.SPECIALIST === '160%', 'Wagon');
+        check(entityById('AngmarKarsh').cost === 2000, 'Karsh');
+        check(entityById('AngmarWitchking').cost === 5000, 'Witch-king');
+        check(entityById('EvilMenBlackRider').health_per_member === 2400, 'Morgomir');
+        check(DB.weapons.ArwenSwordMounted.AttackRange === 21.5, 'Arwen');
+        check(attackSpeedData(DB.weapons.MountedAngmarWitchKingWarMace).ms === 2150, 'Cycle');
+        check(buildingById('AngmarLumberMill').cost === 350, 'Mill');
+        for (const id of ['ArrowVolleyGood','Barricade']) {
+            check(DB.spellbook_powers.find(x => x.id === 'Command_SpellBook'+id).reload_ms === 300000, id);
+        }
+        check(JSON.parse(document.getElementById('db').textContent).meta.patch === '2.02 v9.9.4','Export');
+    }""")
+    for width, language in [(1440, "en"), (390, "fr")]:
+        page.set_viewport_size({"width":width, "height":890})
+        page.goto((root / "index.html").as_uri() + "#home")
+        page.reload()
+        page.locator(f'#langSwitch [data-lang="{language}"]').click()
+        assert page.locator("html").get_attribute("lang") == language
+        guide = page.locator("#stack-guide")
+        assert "🧩" in guide.locator("summary").inner_text()
+        assert not guide.evaluate("el => el.open")
+        for expected in [True, False, True]:
+            guide.locator("summary").click()
+            assert guide.evaluate("el => el.open") == expected
+        guide.locator("a").click()
+        page.wait_for_url("**#power-stacking")
+        page.wait_for_selector("#main .stack-simple-rule")
+        assert "Dáin" in page.locator("#main").inner_text()
+        page.locator('#sideNav a[href="#patch-994"]' if width > 1050 else '.patch980-banner a').first.click()
+        page.wait_for_selector("#filter994")
+        assert page.locator("[data-version]").count() == 9
+        for query, minimum in [("Drogoth", 3), ("xxxxzzzz", 0), ("", 53)]:
+            page.fill("#filter994", query)
+            count = page.locator("[data-version] li:visible").count()
+            assert count >= minimum if minimum else count == 0
+        total = page.evaluate("""() => {
+            const paths = new Set(['home','power-stacking','calculator','compare','combat-simulator',
+                'patch-994','patch-980','powers','debuffs','buildings','quality','creeps','summons',
+                'inn','weapons','modifier-math']);
+            document.querySelectorAll('#updates994 a').forEach(a => paths.add(a.hash.slice(1)));
+            const lists = {faction:DB.factions, entity:DB.entities, building:DB.building_catalog,
+                spellpower:DB.spellbook_powers, creep:DB.creep_catalog, summon:DB.summon_catalog};
+            for (const [prefix, list] of Object.entries(lists)) {
+                for (const x of list) paths.add(prefix+'/'+(x.entity_id || x.id || x.slug));
+            }
+            for (const path of paths) {
+                history.replaceState(null, '', '#'+path);
+                render();
+                if (path.startsWith('entity/')) {
+                    const el = main.querySelector('.stat.recruitment');
+                    const label = lang === 'fr' ? 'Temps de recrutement' : 'Recruitment time';
+                    const lower = main.querySelector('.feedback-recruit strong');
+                    const seconds = entityById(path.slice(7)).build_time_s;
+                    const value = seconds == null ? '—' : fmt(seconds)+' s';
+                    if (!el || !el.querySelector('small').textContent.includes(label)
+                        || el.querySelector('strong').textContent !== value
+                        || lower?.textContent !== value) throw Error('Recruitment '+path);
+                }
+                if (!main.innerText.trim() || main.innerText.includes('NaN')) throw Error(path);
+                for (const img of main.querySelectorAll('img')) {
+                    if (img.src.startsWith('file:')) throw Error(path+' '+img.src);
+                }
+                if (['home','patch-994','power-stacking','entity/AngmarWolfRiders','building/AngmarLumberMill'].includes(path)
+                    && document.documentElement.scrollWidth > innerWidth+2) throw Error('Overflow '+path);
+            }
+            return paths.size;
+        }""")
+        print(language, width, total, "routes rendered")
+    browser.close()
+assert not errors, errors

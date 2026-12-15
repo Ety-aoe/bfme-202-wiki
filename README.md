@@ -1,6 +1,6 @@
-# BFME 2 RotWK Wiki — Patch 2.02 v9.7.7
+# BFME 2 RotWK Wiki — Patch 2.02 v9.9.4
 
-Interactive bilingual community wiki for **The Battle for Middle-earth II: The Rise of the Witch-king**, Patch **2.02 v9.7.7**.
+Interactive bilingual community wiki for **The Battle for Middle-earth II: The Rise of the Witch-king**, Patch **2.02 v9.9.4**.
 
 The public site is designed to expose gameplay data reconstructed from the game's INI files: units, heroes, buildings, powers, summons, debuffs, damage types, armor profiles, technical weapons/scalars, unit comparison and damage calculation.
 
@@ -15,4 +15,30 @@ GitHub Pages serves the repository root. The public build is the root `index.htm
 3. Commit the tested build to `main` only when validated.
 4. Git history provides an immediate rollback path if a release introduces a regression.
 
-Gameplay target: **Patch 2.02 v9.7.7**.
+Gameplay target: **Patch 2.02 v9.9.4**.
+
+## 3.18.1 · Patch of 7 December 2026
+
+Recruitment time appears in the stat grid and the detailed section. The stacking guide starts collapsed at every screen size.
+
+Open `index.html#patch-994` for the searchable bilingual gameplay digest from 9.8.5 through 9.9.4. The 9.8.0 archive remains at `#patch-980`. French additions use the existing wiki terminology and are editorial translations. No game archive is required at runtime.
+
+The data update runs after the 3.17 additions. Its paths refer to that exact database order. When rebasing onto a different database, check the entity and power IDs before reusing array indices. The DOM database is refreshed after the update. The original source JSON is the historical starting point.
+
+### Evidence and limits
+
+- Supplied sources include the 7 December notes, English lotr.str and extracted data/ini. The update covers gameplay changes represented in the wiki. The digest omits many unrelated map and engine fixes.
+- The stacking example uses SpellBookRallyingCallModifier, SpellBookWarChant, GenericHeroLeadership and DainMightyRageBuff in attributemodifier.ini. The raw ARMOR terms are 25, 20 and 20 for Rallying Call, leadership and Mighty Rage. The configurator combines eligible effects and deduplicates spell IDs. It does not simulate aura refresh timing or every targeting condition.
+- TheodenGloriousCharge uses WEAPON even though the tooltip calls it a spell. It remains selectable in the existing spell controls with its engine category identified.
+- In weapon.ini, HillTrollHammerSummoned has a structure-only radius of 60. The 9.9.0 notes specify 10. The INI is retained with a warning pending an in-game check.
+- Sorcerer staff and spell values are listed separately. The horde member calculator still models an acolyte. Banner carrier records retain the original August baseline. Angmar’s Lumber Mill uses faction artwork.
+- Browser checks cover rendering and selected mechanics. They do not establish parity with the game engine.
+
+### Browser regression checks
+
+With Python and Playwright installed, run the following from the repository root. Set CHROMIUM to a custom executable if needed.
+
+```sh
+python -m playwright install chromium
+python tests/check_994.py
+```

@@ -17,4 +17,4 @@ If a regression reaches production, use Git history to restore the previous `ind
 
 ## Target
 
-BFME II: The Rise of the Witch-king — Patch 2.02 v9.7.7.
+BFME II: The Rise of the Witch-king — Patch 2.02 v9.9.4.
