@@ -62,6 +62,45 @@ with sync_playwright() as pw:
             if(entityById('GondorFighterHorde').self_heal)throw Error('Unexpected self heal');
             if(entityById('WildShelob').self_heal.delay!==10)throw Error('Shelob');
         }''')
+        page.evaluate("location.hash='entity/GondorArcherHorde'")
+        page.wait_for_selector('.config .spell-picker')
+        for power in ['Darkness','Farsight']:
+            page.locator('.config .spell-picker summary').click()
+            page.locator(f'.config [data-spell-value="spell:Command_SpellBook{power}"]').click()
+        assert page.locator('.selected-spells img').evaluate_all("imgs=>imgs.length===2 && imgs.every(im=>im.width>0 && im.width<=32 && im.height<=32)")
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+        debuff=page.locator('[data-config-select="debuff"]')
+        debuff.select_option("enemy:darkness")
+        assert "360 → 414" in page.inner_text('[data-metric="vision"]')
+        assert "400 → 600" in page.inner_text('[data-metric="shroud"]')
+        page.locator('[data-config-spell-remove]').first.click()
+        page.locator('[data-config-spell-remove]').first.click()
+        assert "400 → 200" in page.inner_text('[data-metric="shroud"]')
+        debuff.select_option('isengard:crebain')
+        assert '40 → 32' in page.inner_text('.fx3193')
+        debuff.select_option('enemy:storm')
+        assert '2.252' in page.inner_text('.stat.cadence') or '2,252' in page.inner_text('.stat.cadence')
+        debuff.select_option('none')
+        assert page.inner_text('[data-metric="vision"] strong')=='360'
+        assert page.inner_text('[data-metric="shroud"] strong')=='400'
+        page.evaluate("""() => {
+          const calc=(id,opts)=>calculateWithState(entityById(id),opts);
+          const far='spell:Command_SpellBookFarsight';
+          const fighter=calc('GondorFighterHorde',{spells:[far]});
+          if(fighter.range!==11.5 || fighter.vision!==201.25)throw Error('Melee');
+          const hero=calc('RohanEomer',{spells:[far]});
+          if(hero.shroud!==600)throw Error('Hero Farsight');
+          const archer=calc('GondorArcherHorde',{spells:[far,'spell:ElvenElrond:Command_SpecialAbilityElrondFarsight']});
+          if(archer.range!==379.5 || archer.shroud!==800)throw Error('Duplicate Farsight');
+          for(const e of DB.entities){
+            for(const stance of e.stances){
+              const c=calculateWithState(e,{stance:stance.id,debuff:'enemy:darkness'});
+              if(!Number.isFinite(c.vision+c.shroud+c.speed+c.xpFactor))throw Error(e.entity_id);
+            }
+          }
+        }""")
+        page.evaluate("location.hash='home'")
+        page.wait_for_selector('#main .rhlink')
         menu = page.locator('#sideNav a[href="#ring-heroes"]')
         assert menu.count() == 1
         (menu if width > 1050 else page.locator('#main .rhlink')).click()

@@ -17,6 +17,10 @@ GitHub Pages serves the repository root. The public build is the root `index.htm
 
 Gameplay target: **Patch 2.02 v9.9.4**.
 
+## 3.19.3 · Received effects and scouting
+
+Choose one received effect per target on a profile or in the combat tools. The selected effects use the same calculation. Enemy Darkness reduces ShroudClearingRange by 50%. Allied Darkness grants its troop bonuses. Farsight and its Elrond version share FarSeeing (+15% vision, +100% shroud clearing and +15% ranged reach). Percentages for the same scouting stat are additive. Vision uses the member value, while shroud clearing uses the group value when defined and otherwise the member value. The display models active effects without timers, positional checks or exact fog geometry. The attack period estimate divides by the rate multiplier. XP gain reflects the selected external modifiers, independently of XP awarded on death.
+
 ## 3.19.2 · Unit statistics and Ring Hero icons
 
 All 120 profiles show cost, active armor, out-of-combat healing, vision, bounty and command points. Group bounties assume a full group of identical members. Healing covers baseline AutoHealBehavior entries and level unlocks, excluding external auras and optional upgrades. The nine supplied icons are embedded. Nature’s Wrath uses the existing whirlwind artwork and automatic weather uses spellbook icons.
