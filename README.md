@@ -17,6 +17,10 @@ GitHub Pages serves the repository root. The public build is the root `index.htm
 
 Gameplay target: **Patch 2.02 v9.9.4**.
 
+## 3.19.2 · Unit statistics and Ring Hero icons
+
+All 120 profiles show cost, active armor, out-of-combat healing, vision, bounty and command points. Group bounties assume a full group of identical members. Healing covers baseline AutoHealBehavior entries and level unlocks, excluding external auras and optional upgrades. The nine supplied icons are embedded. Nature’s Wrath uses the existing whirlwind artwork and automatic weather uses spellbook icons.
+
 ## 3.19.1 · Ring Hero unit profiles
 
 The two supplied portraits now appear in the unit cards, profiles and armor index. Ring Heroes use the unit level, stance, comparison and damage controls. The original hero links redirect to the corresponding unit profiles. The reset button now clears the same state that the controls use.

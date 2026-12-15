@@ -45,6 +45,23 @@ with sync_playwright() as pw:
         page.reload()
         page.locator(f'#langSwitch [data-lang="{language}"]').click()
         assert page.locator("html").get_attribute("lang") == language
+        page.evaluate('''() => {
+            const grid=document.createElement('div');
+            for(const e of DB.entities){
+                grid.innerHTML=configurator(e);
+                for(const k of ['cost','armor','regen','vision','bounty','cp']){
+                    const cells=grid.querySelectorAll('[data-metric="'+k+'"]');
+                    if(cells.length!==1||/NaN|undefined|null/.test(cells[0].textContent))
+                        throw Error(e.entity_id+' '+k);
+                }
+                if(grid.querySelector('[data-metric="armor"] a').hash!=='#armor/'+calculated(e).armorId)
+                    throw Error('armor '+e.entity_id);
+            }
+            const knights=entityById('GondorKnightsofDolHorde');
+            if(knights.self_heal.level!==2 || knights.self_heal.amount!==20)throw Error('Dol Amroth');
+            if(entityById('GondorFighterHorde').self_heal)throw Error('Unexpected self heal');
+            if(entityById('WildShelob').self_heal.delay!==10)throw Error('Shelob');
+        }''')
         menu = page.locator('#sideNav a[href="#ring-heroes"]')
         assert menu.count() == 1
         (menu if width > 1050 else page.locator('#main .rhlink')).click()
@@ -62,6 +79,7 @@ with sync_playwright() as pw:
             assert page.locator('.entity-title img').first.evaluate('im=>im.naturalWidth')==pixels
             assert weapon in page.inner_text('#main')
             assert page.locator('.rhskills article').count()==6
+            assert page.locator('.rhskills img').evaluate_all("imgs => imgs.length===6 && imgs.every(im=>im.naturalWidth>0)")
             page.locator('[data-config="level"][data-value="10"]').click()
             assert str(health) in page.inner_text('.stats')
             page.locator('[data-config="stance"]').last.click()
